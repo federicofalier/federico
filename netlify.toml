@@ -1,0 +1,9 @@
+# Netlify her güncellemede veri/ klasöründen urunler.js dosyasını yeniden üretir.
+[build]
+  command = "node araclar/derle.mjs"
+  publish = "."
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

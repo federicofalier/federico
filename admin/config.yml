@@ -1,0 +1,144 @@
+# Federico Falier yönetim paneli ayarları (Decap CMS). Adres: federicofalier.com/admin
+backend:
+  name: github
+  repo: GITHUB_KULLANICI/federicofalier-site   # GitHub deposu açılınca güncellenecek
+  branch: main
+  commit_messages:
+    create: "Panel: {{collection}} \"{{slug}}\" eklendi"
+    update: "Panel: {{collection}} \"{{slug}}\" güncellendi"
+    delete: "Panel: {{collection}} \"{{slug}}\" silindi"
+    uploadMedia: "Panel: {{path}} yüklendi"
+    deleteMedia: "Panel: {{path}} silindi"
+local_backend: true
+locale: tr
+site_url: https://federicofalier.com
+display_url: https://federicofalier.com
+logo_url: https://federicofalier.com/img/arma.png
+media_folder: img/yuklenen
+public_folder: img/yuklenen
+
+collections:
+  - name: parfumler
+    label: Parfümler
+    description: "Fiyat, stok, notalar ve şişe. Kaydettikten 1-2 dakika sonra sitede görünür."
+    editor: {preview: false}
+    files:
+      - name: kadin
+        label: "Kadın parfümleri"
+        file: veri/kadin.json
+        fields:
+          - label: "Kadın parfümleri"
+            name: parfumler
+            label_singular: Parfüm
+            widget: list
+            collapsed: true
+            minimize_collapsed: false
+            add_to_top: false
+            summary: "{{fields.kod}} · {{fields.ad}} · {{fields.fiyat}} TL"
+            fields:
+              - {label: "Ürün kodu", name: kod, widget: string, pattern: ["^K[0-9]{2,3}$", "K harfi ve en az iki rakam olmalı, örneğin K05"], hint: "Siparişte ve sepette görünür. Her parfümün kodu farklı olmalı. Yeni parfümde listedeki son koddan bir sonrakini yazın."}
+              - {label: "Parfüm adı", name: ad, widget: string}
+              - {label: "Fiyat (TL)", name: fiyat, widget: number, value_type: int, min: 1}
+              - {label: "Boyut (ml)", name: ml, widget: number, value_type: int, required: false, default: 50}
+              - {label: "Stokta var", name: stokta, widget: boolean, default: true, hint: "Kapatırsanız parfüm sitede 'Stokta yok' olarak görünür, sepete eklenemez."}
+              - {label: "Koku türü", name: aile, widget: string, required: false, hint: "Örneğin: Tatlı gurme, Beyaz çiçek, Ferah ve aromatik. Aynı türler sitede filtre olarak görünür, aynı yazılmasına dikkat edin."}
+              - {label: "Şişe", name: sise, widget: select, options: [{label: "Kare şişe, altın tırtıklı kapak (çiçekli fotoğraf)", value: "4"}, {label: "Yuvarlak şeffaf şişe, altın top kapak", value: "luna"}, {label: "Bordo sekizgen şişe, altın kapak", value: "rosa"}, {label: "Şeffaf şişe, beyaz inci kapak", value: "perla"}, {label: "Kare şişe, altın yuvarlak kapak (meyveli fotoğraf)", value: "2"}], hint: "Parfümün sitede hangi şişeyle görüneceği. Kokusuna en uygun şişeyi seçin."}
+              - {label: "Üst notalar", name: ust, widget: string, required: false}
+              - {label: "Kalp notaları", name: kalp, widget: string, required: false}
+              - {label: "Dip notalar", name: dip, widget: string, required: false}
+              - {label: "Notalar (tek liste)", name: nota, widget: string, required: false, hint: "Sadece üst, kalp ve dip ayrımı yoksa doldurun."}
+              - {label: "Kısa tanıtım", name: metin, widget: text, required: false, hint: "İsteğe bağlı. Parfüm açıldığında adın altında görünür."}
+              - {label: "Özel fotoğraf", name: foto, widget: image, required: false, hint: "İsteğe bağlı. Yüklerseniz listede şişe yerine bu fotoğraf görünür. Kare veya dikey fotoğraf önerilir."}
+      - name: unisex
+        label: "Unisex parfümleri"
+        file: veri/unisex.json
+        fields:
+          - label: "Unisex parfümleri"
+            name: parfumler
+            label_singular: Parfüm
+            widget: list
+            collapsed: true
+            minimize_collapsed: false
+            add_to_top: false
+            summary: "{{fields.kod}} · {{fields.ad}} · {{fields.fiyat}} TL"
+            fields:
+              - {label: "Ürün kodu", name: kod, widget: string, pattern: ["^U[0-9]{2,3}$", "U harfi ve en az iki rakam olmalı, örneğin U05"], hint: "Siparişte ve sepette görünür. Her parfümün kodu farklı olmalı. Yeni parfümde listedeki son koddan bir sonrakini yazın."}
+              - {label: "Parfüm adı", name: ad, widget: string}
+              - {label: "Fiyat (TL)", name: fiyat, widget: number, value_type: int, min: 1}
+              - {label: "Boyut (ml)", name: ml, widget: number, value_type: int, required: false, default: 50}
+              - {label: "Stokta var", name: stokta, widget: boolean, default: true, hint: "Kapatırsanız parfüm sitede 'Stokta yok' olarak görünür, sepete eklenemez."}
+              - {label: "Koku türü", name: aile, widget: string, required: false, hint: "Örneğin: Tatlı gurme, Beyaz çiçek, Ferah ve aromatik. Aynı türler sitede filtre olarak görünür, aynı yazılmasına dikkat edin."}
+              - {label: "Şişe", name: sise, widget: select, options: [{label: "Kare şişe, siyah taş kapak (tatlı notalı fotoğraf)", value: "3"}, {label: "Çizgili yeşil-şeffaf şişe, ahşap kapak", value: "sale"}, {label: "Bordo şişe, işlemeli altın kapak ve kutu", value: "1"}, {label: "Yeşil kare şişe, ahşap kapak", value: "fico"}, {label: "Koyu kırmızı sekizgen şişe", value: "oud"}], hint: "Parfümün sitede hangi şişeyle görüneceği. Kokusuna en uygun şişeyi seçin."}
+              - {label: "Üst notalar", name: ust, widget: string, required: false}
+              - {label: "Kalp notaları", name: kalp, widget: string, required: false}
+              - {label: "Dip notalar", name: dip, widget: string, required: false}
+              - {label: "Notalar (tek liste)", name: nota, widget: string, required: false, hint: "Sadece üst, kalp ve dip ayrımı yoksa doldurun."}
+              - {label: "Kısa tanıtım", name: metin, widget: text, required: false, hint: "İsteğe bağlı. Parfüm açıldığında adın altında görünür."}
+              - {label: "Özel fotoğraf", name: foto, widget: image, required: false, hint: "İsteğe bağlı. Yüklerseniz listede şişe yerine bu fotoğraf görünür. Kare veya dikey fotoğraf önerilir."}
+      - name: erkek
+        label: "Erkek parfümleri"
+        file: veri/erkek.json
+        fields:
+          - label: "Erkek parfümleri"
+            name: parfumler
+            label_singular: Parfüm
+            widget: list
+            collapsed: true
+            minimize_collapsed: false
+            add_to_top: false
+            summary: "{{fields.kod}} · {{fields.ad}} · {{fields.fiyat}} TL"
+            fields:
+              - {label: "Ürün kodu", name: kod, widget: string, pattern: ["^E[0-9]{2,3}$", "E harfi ve en az iki rakam olmalı, örneğin E05"], hint: "Siparişte ve sepette görünür. Her parfümün kodu farklı olmalı. Yeni parfümde listedeki son koddan bir sonrakini yazın."}
+              - {label: "Parfüm adı", name: ad, widget: string}
+              - {label: "Fiyat (TL)", name: fiyat, widget: number, value_type: int, min: 1}
+              - {label: "Boyut (ml)", name: ml, widget: number, value_type: int, required: false, default: 50}
+              - {label: "Stokta var", name: stokta, widget: boolean, default: true, hint: "Kapatırsanız parfüm sitede 'Stokta yok' olarak görünür, sepete eklenemez."}
+              - {label: "Koku türü", name: aile, widget: string, required: false, hint: "Örneğin: Tatlı gurme, Beyaz çiçek, Ferah ve aromatik. Aynı türler sitede filtre olarak görünür, aynı yazılmasına dikkat edin."}
+              - {label: "Şişe", name: sise, widget: select, options: [{label: "Kare şişe, altın tırtıklı kapak (elmalı fotoğraf)", value: "5"}, {label: "Lacivert çizgili şişe, altın kapak", value: "blu"}, {label: "Siyah kare şişe, siyah kapak", value: "nero"}, {label: "Kahverengi şişe, ahşap kapak", value: "cuoio"}, {label: "Yeşil sekizgen şişe, altın kapak", value: "vetiver"}], hint: "Parfümün sitede hangi şişeyle görüneceği. Kokusuna en uygun şişeyi seçin."}
+              - {label: "Üst notalar", name: ust, widget: string, required: false}
+              - {label: "Kalp notaları", name: kalp, widget: string, required: false}
+              - {label: "Dip notalar", name: dip, widget: string, required: false}
+              - {label: "Notalar (tek liste)", name: nota, widget: string, required: false, hint: "Sadece üst, kalp ve dip ayrımı yoksa doldurun."}
+              - {label: "Kısa tanıtım", name: metin, widget: text, required: false, hint: "İsteğe bağlı. Parfüm açıldığında adın altında görünür."}
+              - {label: "Özel fotoğraf", name: foto, widget: image, required: false, hint: "İsteğe bağlı. Yüklerseniz listede şişe yerine bu fotoğraf görünür. Kare veya dikey fotoğraf önerilir."}
+
+  - name: ayarlar
+    label: Dükkan ve hikâye
+    editor: {preview: false}
+    files:
+      - name: dukkan
+        label: "İletişim, kargo ve satıcı bilgileri"
+        file: veri/dukkan.json
+        fields:
+          - {label: "WhatsApp sipariş numarası", name: whatsapp, widget: string, pattern: ["^90[0-9]{10}$", "90 ile başlamalı ve boşluksuz olmalı, örneğin 905321234567"], hint: "Siparişler bu numaraya gelir. 90 ile başlayın, boşluk bırakmayın."}
+          - {label: "Telefon (isteğe bağlı)", name: telefon, widget: string, required: false}
+          - {label: "E-posta", name: eposta, widget: string, required: false}
+          - {label: "Açık adres", name: adres, widget: string, required: false}
+          - {label: "Sipariş saatleri", name: saat, widget: string, required: false}
+          - {label: "Instagram kullanıcı adı", name: instagram, widget: string, required: false, hint: "Başında @ olmadan."}
+          - {label: "Satıcı adı soyadı / unvanı", name: satici, widget: string, hint: "Sözleşmelerde görünür."}
+          - {label: "Vergi dairesi ve numarası", name: vergi, widget: string, required: false}
+          - {label: "MERSİS numarası", name: mersis, widget: string, required: false, hint: "Şahıs şirketinde boş bırakın."}
+          - {label: "Kargoya veriliş süresi", name: kargoSure, widget: string, required: false, hint: "Örneğin: 1-2 iş günü içinde"}
+          - {label: "Ücretsiz kargo sınırı (TL)", name: ucretsizKargo, widget: number, value_type: int, min: 0}
+          - {label: "Kartla ödeme açık", name: kartOdeme, widget: boolean, default: false, hint: "Sadece kartla ödeme sistemi kurulduğunda açın. Sözleşmelerdeki kart bölümlerini gösterir."}
+          - {label: "Ödeme kuruluşu", name: odemeKurulusu, widget: string, required: false, hint: "Örneğin PayTR"}
+          - {label: "Sözleşmelerin güncelleme tarihi", name: metinTarihi, widget: string, required: false}
+      - name: hikaye
+        label: "Marka hikâyesi"
+        file: veri/hikaye.json
+        fields:
+          - {label: "Üst küçük yazı", name: ustYazi, widget: string, required: false}
+          - {label: "Başlık", name: baslik, widget: string}
+          - {label: "Giriş cümlesi", name: giris, widget: text, required: false}
+          - {label: "Metin (alıntıdan önce)", name: metin, widget: text, required: false, hint: "Paragrafları bir boş satırla ayırın."}
+          - {label: "Öne çıkan cümle", name: alinti, widget: string, required: false}
+          - {label: "Metin (alıntıdan sonra)", name: alintiSonrasi, widget: text, required: false, hint: "Paragrafları bir boş satırla ayırın."}
+          - {label: "1. bölüm başlığı", name: bolum1Baslik, widget: string, required: false}
+          - {label: "1. bölüm metni", name: bolum1Metin, widget: text, required: false}
+          - {label: "2. bölüm başlığı", name: bolum2Baslik, widget: string, required: false}
+          - {label: "2. bölüm metni", name: bolum2Metin, widget: text, required: false}
+          - {label: "Kapanış", name: kapanis, widget: text, required: false}
+          - {label: "İmza", name: imza, widget: string, required: false}
+          - {label: "İmza altı", name: imzaAlti, widget: string, required: false}
+          - {label: "Slogan", name: slogan, widget: string, required: false}
