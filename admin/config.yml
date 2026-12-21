@@ -1,7 +1,7 @@
 # Federico Falier yönetim paneli ayarları (Decap CMS). Adres: federicofalier.com/admin
 backend:
   name: github
-  repo: GITHUB_KULLANICI/federicofalier-site   # GitHub deposu açılınca güncellenecek
+  repo: federicofalier/federicofalier-site
   branch: main
   commit_messages:
     create: "Panel: {{collection}} \"{{slug}}\" eklendi"
