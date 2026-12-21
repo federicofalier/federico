@@ -15,7 +15,7 @@ const DUKKAN = {
   "vergi": "İlkadım Vergi Dairesi, 0050648581",
   "mersis": "",
   "kargoSure": "1-2 iş günü içinde",
-  "ucretsizKargo": 1599,
+  "ucretsizKargo": 1500,
   "kartOdeme": false,
   "odemeKurulusu": "",
   "metinTarihi": "20 Aralık 2026"
