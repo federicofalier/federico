@@ -6,6 +6,9 @@ const oku = f => JSON.parse(fs.readFileSync(new URL('../veri/' + f, import.meta.
 const sabit = fs.readFileSync(new URL('./sabit.js', import.meta.url), 'utf8');
 const { SISELER } = new Function(sabit + ';return {SISELER}')();
 const hatalar = [], URUNLER = [], kodlar = new Map();
+const dukkan = { taslak: false, ...oku("dukkan.json") };
+const genelFiyat = Number(dukkan.fiyat);
+if (!(genelFiyat > 0)) hatalar.push("Dükkan ayarlarında bütün parfümlerin fiyatı yazılmalı.");
 const salonAd = { kadin: 'Kadın', unisex: 'Unisex', erkek: 'Erkek' };
 for (const salon of ['kadin', 'unisex', 'erkek']) {
   (oku(salon + '.json').parfumler || []).forEach((p, j) => {
@@ -15,10 +18,11 @@ for (const salon of ['kadin', 'unisex', 'erkek']) {
     else if (kodlar.has(kod)) hatalar.push(`${yer}: ${kod} kodu ${kodlar.get(kod)} için de kullanılmış. Her kod tek olmalı.`);
     kodlar.set(kod, yer);
     if (!String(p.ad || '').trim()) hatalar.push(`${yer}: parfüm adı boş.`);
-    if (!(Number(p.fiyat) > 0)) hatalar.push(`${yer}: fiyat geçersiz.`);
+    const fiyat = p.fiyat === undefined || p.fiyat === null || p.fiyat === "" ? genelFiyat : Number(p.fiyat);
+    if (!(fiyat > 0)) hatalar.push(`${yer}: özel fiyat geçersiz.`);
     if (!SISELER.some(s => s.salon === salon && s.id === p.sise)) hatalar.push(`${yer}: şişe seçimi bu salona ait değil.`);
     if (![p.nota, p.ust, p.kalp, p.dip].some(x => String(x || '').trim())) hatalar.push(`${yer}: en az bir nota yazılmalı.`);
-    const u = { kod, salon, ad: String(p.ad || '').trim(), sise: p.sise, fiyat: Number(p.fiyat) };
+    const u = { kod, salon, ad: String(p.ad || '').trim(), sise: p.sise, fiyat };
     if (p.ml) u.ml = Number(p.ml);
     u.aile = String(p.aile || '').trim();
     for (const k of ['nota', 'ust', 'kalp', 'dip', 'metin', 'foto']) if (String(p[k] || '').trim()) u[k] = String(p[k]).trim();
@@ -38,7 +42,6 @@ for (const s of SISELER) {
   }
 }
 if (hatalar.length) { console.error('Site güncellenmedi, şu hataları düzeltin:\n- ' + hatalar.join('\n- ')); process.exit(1); }
-const dukkan = { taslak: false, ...oku('dukkan.json') };
 const js = v => JSON.stringify(v, null, 2);
 const cikti = `/* BU DOSYA OTOMATİK ÜRETİLİR, ELLE DEĞİŞTİRMEYİN.
    Bilgiler veri/ klasöründen ve yönetim panelinden (federicofalier.com/admin) gelir.

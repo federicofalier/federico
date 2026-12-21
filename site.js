@@ -428,6 +428,7 @@ try { sepet = JSON.parse(localStorage.getItem("ff-sepet-3")) || {}; } catch {}
 const urunOf = k => URUNLER[kodNo(k)];
 for (const k in sepet) if (!urunOf(k) || urunOf(k).stokta === false || !(sepet[k] > 0)) delete sepet[k];
 const toplam = () => Object.entries(sepet).reduce((t, [i, a]) => t + urunOf(i).fiyat * a, 0);
+{ const k = document.getElementById("kargoBilgi"); if (k) k.textContent = DUKKAN.ucretsizKargo > 0 ? DUKKAN.ucretsizKargo.toLocaleString("tr-TR") + " TL ve üzeri alışverişlerinizde kargo ücretsizdir." : "Bütün siparişlerde kargo ücretsizdir."; }
 const kargoYazi = () => toplam() >= DUKKAN.ucretsizKargo ? "Kargo ücretsiz" : "Kargo ücreti sipariş onayında bildirilir";
 
 function sepetCiz() {
