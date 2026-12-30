@@ -122,6 +122,7 @@ collections:
           - {label: "MERSİS numarası", name: mersis, widget: string, required: false, hint: "Şahıs şirketinde boş bırakın."}
           - {label: "Kargoya veriliş süresi", name: kargoSure, widget: string, required: false, hint: "Örneğin: 1-2 iş günü içinde"}
           - {label: "Ücretsiz kargo sınırı (TL)", name: ucretsizKargo, widget: number, value_type: int, min: 0}
+          - {label: "Kargo ücreti (TL)", name: kargoUcreti, widget: number, value_type: int, min: 0, required: false, hint: "Ücretsiz kargo sınırının altındaki siparişlere eklenir. Boş bırakırsanız kartla ödeme sadece sınırın üstündeki siparişlerde açılır."}
           - {label: "Kartla ödeme açık", name: kartOdeme, widget: boolean, default: false, hint: "Sadece kartla ödeme sistemi kurulduğunda açın. Sözleşmelerdeki kart bölümlerini gösterir."}
           - {label: "Ödeme kuruluşu", name: odemeKurulusu, widget: string, required: false, hint: "Örneğin PayTR"}
           - {label: "Sözleşmelerin güncelleme tarihi", name: metinTarihi, widget: string, required: false}

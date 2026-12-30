@@ -121,7 +121,7 @@
     <h2>Sipariş ve teslimat</h2>
     <dl>
       <div><dt>Kargo</dt><dd id="kargoBilgi">Kargo ücretsiz sınırı yükleniyor.</dd></div>
-      <div><dt>Ödeme</dt><dd>Ödemeler yalnızca havale yoluyla alınmaktadır. Hesap bilgileri, siparişiniz onaylandıktan sonra WhatsApp üzerinden iletilir.</dd></div>
+      <div><dt>Ödeme</dt><dd id="odemeBilgi">Ödemeler yalnızca havale yoluyla alınmaktadır. Hesap bilgileri, siparişiniz onaylandıktan sonra WhatsApp üzerinden iletilir.</dd></div>
       <div><dt>Değişim</dt><dd>Kutusu açılmamış ürünlerde 14 gün içinde iade ve değişim yapılmaktadır. <a href="bilgi.html#iade">Ayrıntılı bilgi</a></dd></div>
     </dl>
   </section>
@@ -156,11 +156,20 @@
     <label>Ad soyad<input name="ad" autocomplete="name" required></label>
     <label>Telefon<input name="tel" type="tel" autocomplete="tel" inputmode="tel" required></label>
     <label>Adres<textarea name="adres" rows="2" autocomplete="street-address" required></textarea></label>
-    <p class="odemeNot">Ödeme havale ile yapılır. Hesap bilgileri, siparişiniz onaylandıktan sonra WhatsApp üzerinden iletilir.</p>
+    <fieldset id="odemeSec" hidden><legend>Ödeme yöntemi</legend>
+      <label><input type="radio" name="odeme" value="kart"> Kartla öde</label>
+      <label><input type="radio" name="odeme" value="havale" checked> Havale / EFT</label>
+    </fieldset>
+    <label id="epostaSatir" hidden>E-posta<input name="eposta" type="email" autocomplete="email" maxlength="100"></label>
+    <p class="odemeNot" id="odemeNot">Ödeme havale ile yapılır. Hesap bilgileri, siparişiniz onaylandıktan sonra WhatsApp üzerinden iletilir.</p>
     <label class="onay"><input type="checkbox" name="onay" required> <span><a href="bilgi.html#on-bilgilendirme" target="_blank">Ön bilgilendirme formunu</a> ve <a href="bilgi.html#mesafeli-satis" target="_blank">mesafeli satış sözleşmesini</a> okudum, kabul ediyorum. Kişisel verilerimin <a href="bilgi.html#kvkk" target="_blank">aydınlatma metninde</a> belirtilen amaçlarla işlenmesi hakkında bilgilendirildim.</span></label>
-    <button class="dugme" type="submit">WhatsApp ile sipariş ver</button>
+    <button class="dugme" type="submit" id="siparisVer">WhatsApp ile sipariş ver</button>
     <div id="onizleme" role="status" hidden></div>
   </form>
+  <div id="kartEkrani" hidden>
+    <button type="button" id="kartVazgec">Sepete dön</button>
+    <div id="kartCerceve"></div>
+  </div>
 </dialog>
 
 <p class="taslak" id="taslak" hidden>Taslak: fiyatlar ve bazı şişe görselleri örnektir.</p>

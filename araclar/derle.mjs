@@ -57,4 +57,10 @@ ${URUNLER.map(u => '  ' + JSON.stringify(u)).join(',\n')}
 const HIKAYE = ${js(oku('hikaye.json'))};
 `;
 fs.writeFileSync(new URL('../urunler.js', import.meta.url), cikti);
+/* Kartla ödemede tutarı hesaplayan sunucu kodu da aynı fiyatları kullanır (netlify/functions). */
+fs.mkdirSync(new URL('../netlify/odeme/', import.meta.url), { recursive: true });
+fs.writeFileSync(new URL('../netlify/odeme/veri.mjs', import.meta.url), `/* OTOMATİK ÜRETİLİR: node araclar/derle.mjs */
+export const DUKKAN = ${js(dukkan)};
+export const URUNLER = ${js(URUNLER.map(u => ({ kod: u.kod, ad: u.ad, fiyat: u.fiyat, stokta: u.stokta !== false })))};
+`);
 console.log(`Site derlendi: ${URUNLER.length} parfüm (${['kadin', 'unisex', 'erkek'].map(s => salonAd[s] + ' ' + URUNLER.filter(u => u.salon === s).length).join(', ')}).`);

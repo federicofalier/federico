@@ -429,7 +429,44 @@ const urunOf = k => URUNLER[kodNo(k)];
 for (const k in sepet) if (!urunOf(k) || urunOf(k).stokta === false || !(sepet[k] > 0)) delete sepet[k];
 const toplam = () => Object.entries(sepet).reduce((t, [i, a]) => t + urunOf(i).fiyat * a, 0);
 { const k = document.getElementById("kargoBilgi"); if (k) k.textContent = DUKKAN.ucretsizKargo > 0 ? DUKKAN.ucretsizKargo.toLocaleString("tr-TR") + " TL ve üzeri alışverişlerinizde kargo ücretsizdir." : "Bütün siparişlerde kargo ücretsizdir."; }
-const kargoYazi = () => toplam() >= DUKKAN.ucretsizKargo ? "Kargo ücretsiz" : "Kargo ücreti sipariş onayında bildirilir";
+/* Kargo ücreti panelde yazılıysa toplama eklenir; boşsa sipariş onayında bildirilir. */
+const kargoBelli = typeof DUKKAN.kargoUcreti === "number";
+const kargoTutar = () => toplam() >= DUKKAN.ucretsizKargo || !kargoBelli ? 0 : DUKKAN.kargoUcreti;
+const kargoYazi = () => toplam() >= DUKKAN.ucretsizKargo || (kargoBelli && !DUKKAN.kargoUcreti) ? "Kargo ücretsiz" : kargoBelli ? `${tl(DUKKAN.kargoUcreti)} kargo dahil` : "Kargo ücreti sipariş onayında bildirilir";
+/* Kartla ödeme panelden açılır. Yayına almadan önce denemek için adresin sonuna ?kart=dene yazılır. */
+const kartAcik = DUKKAN.kartOdeme || new URLSearchParams(location.search).get("kart") === "dene";
+const kartOlur = () => kartAcik && (toplam() >= DUKKAN.ucretsizKargo || kargoBelli);
+const kartSecili = () => kartOlur() && $("siparis").elements.odeme.value === "kart";
+const havaleNotu = $("odemeNot").textContent;
+function odemeCiz() {
+  const olur = kartOlur(), kart = kartSecili();
+  $("odemeSec").hidden = !olur;
+  $("epostaSatir").hidden = !kart; $("siparis").elements.eposta.required = kart; $("siparis").elements.eposta.disabled = !kart;
+  $("odemeNot").textContent = kart ? "Kart bilgilerinizi PayTR'nin güvenli ödeme ekranında girersiniz, bu bilgiler bize ulaşmaz."
+    : (kartAcik && !olur ? `Kartla ödeme ${tl(DUKKAN.ucretsizKargo)} ve üzeri siparişlerde kullanılabilir. ` : "") + havaleNotu;
+  $("siparisVer").textContent = kart ? `${tl(toplam() + kargoTutar())} öde` : "WhatsApp ile sipariş ver";
+}
+$("odemeSec").onchange = odemeCiz;
+function kartKapat() { $("kartEkrani").hidden = true; $("kartCerceve").replaceChildren(); $("kalemler").hidden = false; $("siparis").hidden = !Object.keys(sepet).length; }
+$("kartVazgec").onclick = kartKapat;
+async function kartlaOde(f) {
+  const d = $("siparisVer"), uyar = t => { $("onizleme").hidden = false; $("onizleme").textContent = t; $("onizleme").scrollIntoView({ block: "nearest" }); };
+  d.disabled = true; d.textContent = "Ödeme ekranı açılıyor"; $("onizleme").hidden = true;
+  try {
+    const r = await fetch("/api/odeme-baslat", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sepet, beklenen: toplam() + kargoTutar(), ad: f.get("ad"), tel: f.get("tel"), eposta: f.get("eposta"), adres: f.get("adres"), onay: f.get("onay") === "on" }) });
+    const c = await r.json();
+    if (!r.ok) return uyar(c.hata || "Ödeme ekranı açılamadı. Lütfen tekrar deneyiniz.");
+    const e = document.createElement("iframe");
+    e.id = "paytriframe"; e.title = "PayTR güvenli ödeme ekranı"; e.src = "https://www.paytr.com/odeme/guvenli/" + encodeURIComponent(c.token);
+    $("kartCerceve").replaceChildren(e);
+    $("kalemler").hidden = true; $("siparis").hidden = true; $("kartEkrani").hidden = false; $("sepet").scrollTop = 0;
+    /* PayTR'nin çerçeve boyu betiği yalnızca ödeme sırasında yüklenir */
+    const boyla = () => window.iFrameResize && iFrameResize({}, "#paytriframe");
+    if (window.iFrameResize) boyla(); else { const s = document.createElement("script"); s.src = "https://www.paytr.com/js/iframeResizer.min.js"; s.onload = boyla; document.head.append(s); }
+  } catch { uyar("Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyiniz."); }
+  finally { d.disabled = false; odemeCiz(); }
+}
 
 function sepetCiz() {
   try { localStorage.setItem("ff-sepet-3", JSON.stringify(sepet)); } catch {}
@@ -441,9 +478,10 @@ function sepetCiz() {
       <div class="sayi"><button type="button" data-i="${i}" data-d="-1" aria-label="${u.ad} azalt">−</button>${a}<button type="button" data-i="${i}" data-d="1" aria-label="${u.ad} artır">+</button></div>
     </div>`).join("") : `<p class="bos">Sepetiniz boş. Koleksiyondan dilediğiniz kokuyu ekleyebilirsiniz.</p>`;
   $("siparis").hidden = !k.length;
-  $("toplam").textContent = tl(toplam());
+  $("toplam").textContent = tl(toplam() + kargoTutar());
   $("kargo").textContent = kargoYazi();
   $("onizleme").hidden = true;
+  odemeCiz();
 }
 $("kalemler").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -471,7 +509,7 @@ function ucur(i, kaynakEl) {
   e.animate([{ transform: "scale(.5)", opacity: 0 }, { transform: "translateY(-20px) scale(1)", opacity: 1, offset: .25 }, { transform: `translate(${x}px,${y}px) scale(.12)`, opacity: .7 }], { duration: 950, easing: "cubic-bezier(.5,0,.3,1)" })
     .finished.finally(() => { e.remove(); $("adet").animate([{ transform: "scale(1)" }, { transform: "scale(1.55)" }, { transform: "scale(1)" }], { duration: 380, easing: "ease-out" }); });
 }
-$("sepetAc").onclick = () => $("sepet").showModal();
+$("sepetAc").onclick = () => { kartKapat(); $("sepet").showModal(); };
 
 /* ---------- Üst menüdeki arama: üç koleksiyonda birden arar ---------- */
 {
@@ -502,9 +540,10 @@ $("sepet").onclick = e => { if (e.target === $("sepet") && e.clientX < $("sepet"
 $("siparis").onsubmit = e => {
   e.preventDefault();
   const f = new FormData(e.target);
+  if (kartSecili()) return void kartlaOde(f);
   const mesaj = ["Merhaba, sipariş vermek istiyorum.", "",
     ...Object.entries(sepet).map(([i, a]) => `${a} x ${urunOf(i).ad} (${urunOf(i).kod}): ${tl(urunOf(i).fiyat * a)}`),
-    `Toplam: ${tl(toplam())} (${kargoYazi()})`, "",
+    `Toplam: ${tl(toplam() + kargoTutar())} (${kargoYazi()})`, "",
     `Ad soyad: ${f.get("ad")}`, `Telefon: ${f.get("tel")}`, `Adres: ${f.get("adres")}`, "Ödeme: Havale", "", "Ön bilgilendirme formunu ve mesafeli satış sözleşmesini okudum, kabul ediyorum."].join("\n");
   if (DUKKAN.whatsapp) return void open(`https://wa.me/${DUKKAN.whatsapp}?text=${encodeURIComponent(mesaj)}`, "_blank", "noopener");
   $("onizleme").hidden = false;
@@ -531,4 +570,6 @@ const bag = (href, yazi) => { const a = document.createElement("a"); a.href = hr
   ["E-posta", DUKKAN.eposta && bag("mailto:" + DUKKAN.eposta, DUKKAN.eposta)], ["Adres", DUKKAN.adres], ["Instagram", DUKKAN.instagram && bag(instaAdres, "@" + DUKKAN.instagram)]]
   .filter(x => x[1]).forEach(([a, b]) => { const d = document.createElement("div"), t = document.createElement("dt"), y = document.createElement("dd"); t.textContent = a; y.append(b); d.append(t, y); $("iletisimListe").append(d); });
 $("taslak").hidden = !DUKKAN.taslak;
+if (DUKKAN.kartOdeme) { $("odemeBilgi").textContent = "Kredi kartı, banka kartı veya havale/EFT ile ödeyebilirsiniz. Kart ödemeleri PayTR'nin güvenli ödeme ekranında alınır."; $("siparis").elements.odeme.value = "kart"; }
 sepetCiz();
+if (new URLSearchParams(location.search).has("sepet")) $("sepet").showModal();

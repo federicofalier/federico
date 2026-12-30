@@ -16,6 +16,7 @@ const DUKKAN = {
   "mersis": "",
   "kargoSure": "1-2 iş günü içinde",
   "ucretsizKargo": 1500,
+  "kargoUcreti": 100,
   "kartOdeme": false,
   "odemeKurulusu": "",
   "metinTarihi": "20 Aralık 2026"

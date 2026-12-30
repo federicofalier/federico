@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ödeme sonucu | Federico Falier</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12050a">
+<link rel="icon" href="img/arma.png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body class="yasal">
+<header class="ust dolu">
+  <a class="marka" href="index.html" aria-label="Federico Falier ana sayfa"><img src="img/arma.png" alt="" width="720" height="350"><span>Federico Falier</span></a>
+</header>
+<main class="yasalAna sonucAna">
+  <div class="yasalBas" role="status"><h1 id="baslik">Ödemeniz kontrol ediliyor</h1></div>
+  <p id="metin">Lütfen bu sayfayı kapatmayınız.</p>
+  <p id="noSatir" hidden>Sipariş numaranız: <strong id="no"></strong></p>
+  <p class="yasalSon"><a class="dugme" id="don" href="index.html">Mağazaya dön</a></p>
+</main>
+<script src="urunler.js"></script>
+<script>
+const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), no = q.get("no") || "";
+const yaz = (b, m, goster) => { $("baslik").textContent = b; $("metin").textContent = m; $("noSatir").hidden = !goster; $("no").textContent = no; };
+const hataYaz = () => { yaz("Ödeme tamamlanamadı", "Siparişiniz oluşturulmadı. Sepetiniz duruyor; yeniden deneyebilir veya havale ile sipariş verebilirsiniz.", false); $("don").textContent = "Sepete dön"; $("don").href = "index.html?sepet=1"; };
+(async () => {
+  if (!/^FF\w{16}$/.test(no)) return yaz("Sipariş bulunamadı", "Bu sayfaya ödeme yapıldıktan sonra ulaşılır.", false);
+  /* Kesin sonuç PayTR'nin sunucuya bildirimidir, o birkaç saniye geç gelebilir. */
+  for (let i = 0; i < 15; i++) {
+    let c = {};
+    try { c = await (await fetch("/api/odeme-durum?no=" + no)).json(); } catch {}
+    if (c.durum === "odendi") {
+      try { localStorage.removeItem("ff-sepet-3"); } catch {}
+      return yaz(c.deneme ? "Deneme ödemesi başarılı" : "Teşekkür ederiz, ödemeniz alındı", c.deneme ? "Bu bir denemedir, gerçek sipariş oluşmadı." : `Siparişiniz ${DUKKAN.kargoSure || "en kısa sürede"} kargoya verilir. Kargo takip bilgisi WhatsApp üzerinden iletilir.`, true);
+    }
+    if (q.has("hata")) return hataYaz();
+    await new Promise(r => setTimeout(r, 2000));
+  }
+  yaz("Ödemenizin onayı bekleniyor", "Onay beklenenden uzun sürdü. Lütfen yeniden ödeme yapmayınız; aşağıdaki sipariş numarasıyla WhatsApp hattımıza yazınız.", true);
+})();
+</script>
+</body>
+</html>

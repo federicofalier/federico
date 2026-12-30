@@ -3,6 +3,10 @@
   command = "node araclar/derle.mjs"
   publish = "."
 
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
 [[headers]]
   for = "/admin/*"
   [headers.values]
